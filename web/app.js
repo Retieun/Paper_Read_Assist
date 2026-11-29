@@ -13,7 +13,37 @@
 
   // ------------------------------------------------------------------ utils
   const toast = (msg, ms = 3200) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => (t.hidden = true), ms); };
+  // Online demo (GitHub Pages): no server; answers come from a file built by scripts/build_demo.py.
+  const STATIC = window.PAPASSIST_STATIC || null;
+  let staticData = null;
+  const staticKey = (params) => Array.from(params).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => k + '=' + v).join('\n');
+  async function staticApi(path, opts) {
+    if (!staticData) staticData = fetch(STATIC.data).then((r) => { if (!r.ok) throw new Error('could not load the demo data'); return r.json(); });
+    const d = await staticData;
+    const method = ((opts && opts.method) || 'GET').toUpperCase();
+    const [p, qs] = path.split('?');
+    const copy = (x) => JSON.parse(JSON.stringify(x));
+    if (method === 'GET' && d.responses[p]) return copy(d.responses[p]);
+    if (method === 'GET' && p.endsWith('/resolve')) {
+      const params = new URLSearchParams(qs || '');
+      const tries = [staticKey(params)];
+      const noBlock = new URLSearchParams(params); noBlock.delete('block'); tries.push(staticKey(noBlock));
+      if (params.has('uid1')) { const sw = new URLSearchParams(params); sw.set('uid1', params.get('uid2')); sw.set('uid2', params.get('uid1')); tries.push(staticKey(sw)); }
+      for (const k of tries) if (d.resolve[k]) return copy(d.resolve[k]);
+      // same question asked from another paragraph: fall back to the answer computed elsewhere
+      if (!d.anyBlock) {
+        d.anyBlock = {};
+        for (const k of Object.keys(d.resolve)) { const nk = k.split('\n').filter((l) => !l.startsWith('block=')).join('\n'); if (!(nk in d.anyBlock)) d.anyBlock[nk] = k; }
+      }
+      for (const k of tries) { const nk = k.split('\n').filter((l) => !l.startsWith('block=')).join('\n'); if (d.anyBlock[nk]) return { ...copy(d.resolve[d.anyBlock[nk]]), block: params.get('block') }; }
+      if (params.has('op')) return { kind: 'operator', char: params.get('op'), status: 'not_found', entries: [], tex: '', units: {}, block: params.get('block') };
+    }
+    console.warn('online demo: no precomputed answer for', method, path);
+    throw new Error('this is not available in the online demo. Install PapAssist to read your own papers.');
+  }
+  if (STATIC) document.documentElement.classList.add('static-demo');
   const api = async (path, opts) => {
+    if (STATIC) return staticApi(path, opts);
     const r = await fetch(path, opts);
     if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch (e) { /* ignore */ } throw new Error(m); }
     return r.json();
@@ -451,6 +481,7 @@
   function renderLlmPill(llm, settings) {
     const pill = $('#llm-pill'); const s = settings || state.settings || {};
     pill.className = 'pill';
+    if (STATIC) { pill.classList.add('pill-off'); pill.textContent = 'Online demo'; pill.title = 'A sample paper with precomputed cards. Install PapAssist to read your own papers.'; return; }
     if (!s.api_key_present) { pill.classList.add('pill-off'); pill.textContent = 'LLM: off (no API key)'; pill.title = 'Put ANTHROPIC_API_KEY in a .env file next to papassist.bat to enable LLM features.'; return; }
     if (!s.llm_enabled) { pill.classList.add('pill-off'); pill.textContent = 'LLM: disabled'; return; }
     const st = llm && llm.status;
@@ -645,7 +676,8 @@
       await loadPaper(result.paper_id);
     } catch (e) { openFailed(e); }
   }
-  $('#btn-open').addEventListener('click', () => $('#file-input').click());
+  if (STATIC) { $('#btn-open').textContent = 'Get PapAssist'; $('#btn-open').title = 'Install PapAssist to read your own papers'; }
+  $('#btn-open').addEventListener('click', () => { if (STATIC) { window.open(STATIC.repo + '#readme', '_blank', 'noopener'); return; } $('#file-input').click(); });
   $('#file-input').addEventListener('change', (e) => { if (e.target.files.length) openFiles(Array.from(e.target.files)); e.target.value = ''; });
   const dz = $('#dropzone');
   ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
@@ -713,5 +745,6 @@
     const m = /paper=([^&]+)/.exec(location.hash);
     await showLibrary();
     if (m) loadPaper(m[1]);
+    else if (STATIC) { await loadPaper(STATIC.paper); toast('Hover any symbol or term to see what it means in this paper. Click to keep the card.', 8000); }
   })();
 })();

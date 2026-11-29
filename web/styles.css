@@ -186,3 +186,7 @@ details.quote .q { font-family: var(--serif); padding: 4px 8px; border-left: 2px
 .toast[hidden] { display: none; }
 .progress { position: sticky; top: 0; background: #fff8ee; color: #8a5a10; padding: 6px 12px; font-size: 13px; border-bottom: 1px solid #f4d3a3; z-index: 5; }
 @media (max-width: 1100px) { #layout { grid-template-columns: 1fr var(--panel-w, 360px); } .toc { display: none; } .reader { padding: 20px 18px 60px; } }
+
+/* online demo (GitHub Pages): hide what needs the local server */
+.static-demo .dz-inner > :not(#library-list):not(#dz-status), .static-demo [data-del], .static-demo .pa-bib-actions,
+.static-demo .chip[data-fetch], .static-demo .chip[data-lookup], .static-demo .chip[data-lookup-all] { display: none !important; }

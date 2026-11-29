@@ -1,8 +1,30 @@
 # PapAssist
 
-A reading assistant for mathematics papers. Give it a paper as LaTeX source, read it in
-your browser, and **hover over any symbol in a formula or any technical term** to see what
-it means *in this paper*, where it was introduced, and where the explanation came from.
+**Hover a symbol in a math paper and see what it means in that paper.**
+
+You are on page 14 of a paper and no longer remember what $\mathcal{B}_{i,\sigma}(f)$ is or
+what the authors meant by a "sublevel filtration". With PapAssist you hover it. It reads the
+paper's LaTeX source, finds where each symbol and term is introduced, and shows that definition
+in a side panel, with a link back to the place in the paper.
+
+![PapAssist: hovering symbols and terms in a paper](docs/demo.gif)
+
+**[Try the online demo](https://retieun.github.io/Paper_Read_Assist/)** in your browser, with a
+short sample paper and nothing to install. To read your own papers, see [Quick start](#quick-start).
+
+* **Symbols inside formulas**, including decorated ones such as $\Delta_W$, $\beta_{i,\sigma}$ or
+  $\widetilde H_{|\sigma|-i-1}$, and **technical terms** in the text.
+* **Follow definitions down.** Cards are hoverable too, so a definition that uses another notion
+  can be opened in place; breadcrumbs take you back.
+* **Explain a whole expression.** Shift-click two symbols in a formula to explain everything
+  between them.
+* **Readable citations and references** (`[12]`, `[SW26]`, "Theorem 2.5") that jump to the
+  right place, plus lookup in cited papers fetched from arXiv.
+* **Runs on your computer** (Windows, macOS, Linux, or a GitHub Codespace). A paper's text is
+  sent elsewhere only if you turn on the optional LLM features.
+
+It needs the paper's LaTeX source: on arXiv, the *TeX Source* link on the abstract page; in
+Overleaf, *Menu → Download → Source*. PDF input is not supported.
 
 Every answer carries its source:
 
@@ -109,3 +131,10 @@ Layout: `papassist/ingest` (LaTeX → document model), `papassist/render` (formu
 HTML), `papassist/glossary` (extractors, dictionary), `papassist/resolve` (cards),
 `papassist/llm` (Claude), `papassist/library` (on-disk store), `web/` (front end),
 `tests/fixtures/sample_paper` (a small synthetic paper used by the tests).
+
+## License
+
+PapAssist is released under the [MIT License](LICENSE). It bundles
+[MathJax](https://www.mathjax.org/) (Apache License 2.0, see `web/vendor/mathjax4/LICENSE`)
+and installs [pandoc](https://pandoc.org/) through the `pypandoc_binary` package (GPL-2.0-or-later).
+The online demo is built by `scripts/build_demo.py` from the sample paper in `demo/paper/`.

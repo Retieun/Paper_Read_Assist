@@ -44,3 +44,31 @@ def test_tuple_symbol(sample_glossary):
 
 def test_index_counts_occurrences(sample_glossary):
     assert len(sample_glossary.index["\\Delta"]) >= 3
+
+
+def test_inline_definitions_with_a_qualifier_or_a_write_for_sentence(tmp_path):
+    from papassist.library.store import Library
+
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "main.tex").write_text(
+        "\\documentclass{article}\\begin{document}\n"
+        "A \\emph{simplicial complex} on the vertex set $[n]$ is a collection $\\Delta$ of subsets of $[n]$ closed under taking subsets. "
+        "For $W\\subseteq[n]$ we write $\\Delta_W$ for the \\emph{induced subcomplex} on $W$.\n"
+        "\\end{document}\n", encoding="utf-8")
+    paper = Library(tmp_path / "lib").add([tmp_path / "p"])
+    terms = {t["term"] for t in paper.glossary.terms}
+    assert {"simplicial complex", "induced subcomplex"} <= terms
+
+
+def test_let_sentence_meaning_stops_at_and_let(tmp_path):
+    from papassist.library.store import Library
+
+    (tmp_path / "q").mkdir()
+    (tmp_path / "q" / "main.tex").write_text(
+        "\\documentclass{article}\\begin{document}\n"
+        "Let $\\Delta$ be a simplicial complex on $[n]$ and let $f$ be a monotone function. Then $\\Delta$ and $f$ appear.\n"
+        "\\end{document}\n", encoding="utf-8")
+    paper = Library(tmp_path / "lib").add([tmp_path / "q"])
+    meanings = {s["key"]: s["meaning"] for s in paper.glossary.symbols if s.get("meaning")}
+    assert meanings["\\Delta"].startswith("simplicial complex on") and "let" not in meanings["\\Delta"]
+    assert "monotone function" in meanings["f"]
