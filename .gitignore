@@ -16,3 +16,6 @@ examples/local/
 Thumbs.db
 .vscode/
 .idea/
+
+# online demo build output
+/_site/

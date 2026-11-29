@@ -168,7 +168,7 @@ def symbol_shape(tex: str) -> Optional[SymbolShape]:
 
 ART = r"(?:a|an|the|any|some|its|our|their|this|that|each|every|one|two|three|finitely many|arbitrary)"
 PHS = rf"{PH}(?:\s*,\s*{PH})*(?:\s*,?\s*(?:and|or)\s+{PH})?"
-STOP = r"(?=\s*(?:[.;!?\u27ea]|,\s*(?:and|or|where|with|whose|which|so that|such that|for|if|then|as|by|we|it|this|these|in particular|that is|i\.e\.|e\.g\.)\b|\s+(?:where|whose|which|so that|such that|indexed by|equipped with|together with|endowed with|whenever|if and only if|iff|provided|unless|for all|for each|for every|for some|defined|given by|obtained by|introduced|considered|studied)\b|\s+(?:and|or)\s+⟦|$))"
+STOP = r"(?=\s*(?:[.;!?\u27ea]|,\s*(?:and|or|where|with|whose|which|so that|such that|for|if|then|as|by|we|it|this|these|in particular|that is|i\.e\.|e\.g\.)\b|\s+(?:where|whose|which|so that|such that|indexed by|equipped with|together with|endowed with|whenever|if and only if|iff|provided|unless|for all|for each|for every|for some|defined|given by|obtained by|introduced|considered|studied)\b|\s+(?:and|or)\s+⟦|\s+(?:and|but)\s+(?:let|fix|write|denote|set|put|suppose|assume|consider|choose|take|define|we)\b|$))"
 PHRASE = rf"(?P<meaning>[^.;!?⟦]*?(?:{PH}[^.;!?⟦]*?){{0,3}})"
 
 TRIGGERS = r"(?:[Ll]et|[Ff]ix|[Cc]onsider|[Tt]ake|[Gg]iven|[Ss]uppose|[Aa]ssume|[Cc]hoose|[Pp]ick|[Ss]et|[Pp]ut|[Dd]efine|[Dd]enote|[Ww]rite|[Ll]et us write|[Ww]e write|[Ww]e set|[Ww]e put|[Ww]e define|[Ww]e let|[Ff]or|[Hh]ere)"

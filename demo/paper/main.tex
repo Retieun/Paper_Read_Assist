@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\kk}{\Bbbk}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\Hred}{\widetilde{H}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Tor}{Tor}
+
+\title{Persistent Betti numbers of filtered simplicial complexes: a short introduction}
+\author{PapAssist demonstration paper}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We explain how Hochster's formula turns the multigraded Betti numbers of a Stanley--Reisner ring into reduced homology of induced subcomplexes, and how this description extends to a filtration of simplicial complexes. The result is a family of persistence modules whose ranks we call persistent Betti numbers. We work out a small example and show that these invariants are stable under perturbation of the filtration. This note is expository and contains no new results; it is the sample paper shipped with PapAssist.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose that the faces of a simplicial complex appear one at a time, as in the Vietoris--Rips construction of topological data analysis. At each moment we have a simplicial complex, and hence a Stanley--Reisner ring, and we may ask how its graded Betti numbers change as faces are added. The Betti numbers at each single moment do not answer this question: they do not say whether a syzygy present at an early time is still present later, or whether it has become redundant.
+
+Persistent homology answers the analogous question for the homology of the complexes. It was introduced by Edelsbrunner, Letscher and Zomorodian~\cite{ELZ02} and put on an algebraic footing by Zomorodian and Carlsson~\cite{ZC05}; we refer the reader to the survey of Carlsson~\cite{Car09} for background. On the algebraic side, Hochster's formula~\cite{Hoc77} identifies each multigraded Betti number of a Stanley--Reisner ring with the dimension of a reduced homology group of an induced subcomplex. Combining the two, we obtain persistence modules that record how the multigraded Betti numbers evolve along a filtration.
+
+The main point of this note is that these persistence modules inherit the stability theorem of persistent homology. In plain words, a small change in the times at which faces appear changes the barcodes of the persistent Betti numbers by a small amount. Precisely, we show the following.
+
+\begin{theorem}\label{thm:A}
+Let $\Delta$ be a simplicial complex on $[n]$ and let $f,g\colon\Delta\to\RR$ be monotone functions. For all $i\ge 0$ and $\sigma\subseteq[n]$ the barcodes of the persistent Betti numbers of the sublevel filtrations of $f$ and $g$ satisfy
+\[
+d_B\big(\mathcal B_{i,\sigma}(f),\mathcal B_{i,\sigma}(g)\big)\le\|f-g\|_\infty .
+\]
+\end{theorem}
+
+In Section~\ref{sec:sr} we recall Stanley--Reisner rings and Hochster's formula. In Section~\ref{sec:pers} we introduce filtrations, persistence modules and persistent Betti numbers, and work out an example. In Section~\ref{sec:stab} we prove Theorem~\ref{thm:A}.
+
+\section{Stanley--Reisner rings and Hochster's formula}\label{sec:sr}
+
+Our goal in this section is to recall how the multigraded Betti numbers of a Stanley--Reisner ring are computed from the topology of the complex. We refer the reader to the book of Miller and Sturmfels~\cite{MS05} for details.
+
+Throughout, let $\kk$ be a field and let $S=\kk[x_1,\dots,x_n]$ be the polynomial ring with the $\mathbb{N}^n$-grading given by $\deg x_i=\mathbf e_i$. A \emph{simplicial complex} on the vertex set $[n]=\{1,\dots,n\}$ is a collection $\Delta$ of subsets of $[n]$ such that $\tau\in\Delta$ whenever $\tau\subseteq\sigma$ and $\sigma\in\Delta$. The elements of $\Delta$ are called \emph{faces}. For $W\subseteq[n]$ we write $\Delta_W=\{\sigma\in\Delta:\sigma\subseteq W\}$ for the \emph{induced subcomplex} on $W$.
+
+A simplicial complex is determined by its minimal non-faces, and these are recorded by squarefree monomials. For $\sigma\subseteq[n]$ we write $x_\sigma=\prod_{i\in\sigma}x_i$.
+
+\begin{definition}\label{def:sr}
+Let $\Delta$ be a simplicial complex on $[n]$. The \emph{Stanley--Reisner ideal} of $\Delta$ is
+\begin{equation}\label{eq:sr}
+I_\Delta=\big(x_\sigma:\sigma\subseteq[n],\ \sigma\notin\Delta\big)\subseteq S,
+\end{equation}
+and the \emph{Stanley--Reisner ring} of $\Delta$ is $\kk[\Delta]=S/I_\Delta$.
+\end{definition}
+
+The assignment $\Delta\mapsto I_\Delta$ is a bijection between simplicial complexes on $[n]$ and squarefree monomial ideals of $S$ (see~\cite{MS05}). It reverses inclusions: if $\Delta\subseteq\Gamma$ then $I_\Gamma\subseteq I_\Delta$.
+
+Since $\kk[\Delta]$ is $\mathbb{N}^n$-graded, so is its minimal free resolution over $S$. Because $I_\Delta$ is squarefree, the multidegrees that occur are of the form $\sum_{i\in\sigma}\mathbf e_i$ for $\sigma\subseteq[n]$, and we identify such a multidegree with the subset $\sigma$. We call $\dim_\kk\Tor_i^S(\kk[\Delta],\kk)_\sigma$ the \emph{multigraded Betti number} of $\kk[\Delta]$ in homological degree $i$ and multidegree $\sigma$, and denote it by $\beta_{i,\sigma}(\kk[\Delta])$.
+
+The following formula of Hochster expresses these numbers through the reduced homology $\Hred_\ast$ of induced subcomplexes, with the convention $\Hred_{-1}(\emptyset;\kk)=\kk$.
+
+\begin{theorem}[Hochster's formula~\cite{Hoc77}]\label{thm:hochster}
+Let $\Delta$ be a simplicial complex on $[n]$. For all $i\ge0$ and $\sigma\subseteq[n]$,
+\begin{equation}\label{eq:hochster}
+\beta_{i,\sigma}(\kk[\Delta])=\dim_\kk\Hred_{|\sigma|-i-1}(\Delta_\sigma;\kk).
+\end{equation}
+\end{theorem}
+
+\begin{example}\label{ex:square}
+Let $\Delta$ be the $4$-cycle on $[4]$, with edges $\{1,2\}$, $\{2,3\}$, $\{3,4\}$ and $\{1,4\}$. Its minimal non-faces are $\{1,3\}$ and $\{2,4\}$, so $I_\Delta=(x_1x_3,x_2x_4)$. These two monomials form a regular sequence, and the Koszul complex shows that the nonzero multigraded Betti numbers of $\kk[\Delta]$ are
+\[
+\beta_{0,\emptyset}=\beta_{1,\{1,3\}}=\beta_{1,\{2,4\}}=\beta_{2,[4]}=1 .
+\]
+This agrees with~\eqref{eq:hochster}: $\Delta_{\{1,3\}}$ consists of two isolated vertices, so $\Hred_0(\Delta_{\{1,3\}};\kk)\cong\kk$, and $\Delta_{[4]}=\Delta$ is a circle, so $\Hred_1(\Delta;\kk)\cong\kk$.
+\end{example}
+
+\section{Filtrations and persistent Betti numbers}\label{sec:pers}
+
+Our goal in this section is to follow the multigraded Betti numbers of Section~\ref{sec:sr} along a growing family of complexes. By Hochster's formula~\eqref{eq:hochster} each of these numbers is the dimension of a homology group, and homology is functorial, so an inclusion of complexes induces linear maps between the groups that compute the Betti numbers. We first recall the language of persistence modules.
+
+\begin{definition}\label{def:pm}
+A \emph{persistence module} $M$ over $\RR$ consists of $\kk$-vector spaces $M_t$ for $t\in\RR$ and linear maps $\varphi_M^{s,t}\colon M_s\to M_t$ for $s\le t$ such that $\varphi_M^{t,t}=\mathrm{id}$ and $\varphi_M^{t,u}\circ\varphi_M^{s,t}=\varphi_M^{s,u}$ whenever $s\le t\le u$. We say that $M$ is \emph{pointwise finite-dimensional} if $\dim_\kk M_t<\infty$ for all $t$.
+\end{definition}
+
+For an interval $J\subseteq\RR$, the \emph{interval module} $\kk_J$ is the persistence module with $(\kk_J)_t=\kk$ for $t\in J$, $(\kk_J)_t=0$ otherwise, and identity maps inside $J$. By a theorem of Crawley-Boevey~\cite{CB15}, every pointwise finite-dimensional persistence module $M$ is isomorphic to a direct sum of interval modules, and the multiset of intervals that occur does not depend on the decomposition. We call this multiset the \emph{barcode} of $M$ and denote it by $\mathcal B(M)$. For $s\le t$ the rank of $\varphi_M^{s,t}$ is the number of intervals in $\mathcal B(M)$ that contain both $s$ and $t$.
+
+Now let $\Delta$ be a simplicial complex on $[n]$. A function $f\colon\Delta\to\RR$ is \emph{monotone} if $f(\tau)\le f(\sigma)$ whenever $\tau\subseteq\sigma$. For $t\in\RR$ we write $\Delta^f_t=\{\sigma\in\Delta:f(\sigma)\le t\}$. Since $f$ is monotone, $\Delta^f_t$ is a simplicial complex, and $\Delta^f_s\subseteq\Delta^f_t$ for $s\le t$. We call $\{\Delta^f_t\}_{t\in\RR}$ the \emph{sublevel filtration} of $f$.
+
+Fix $i\ge0$ and $\sigma\subseteq[n]$. For $s\le t$ the inclusion $(\Delta^f_s)_\sigma\subseteq(\Delta^f_t)_\sigma$ induces a linear map on reduced homology, and these maps compose. Hence
+\begin{equation}\label{eq:module}
+H^f_{i,\sigma}\colon\quad t\longmapsto\Hred_{|\sigma|-i-1}\big((\Delta^f_t)_\sigma;\kk\big)
+\end{equation}
+is a persistence module. It is pointwise finite-dimensional because each $(\Delta^f_t)_\sigma$ is a finite complex.
+
+\begin{definition}\label{def:pbetti}
+Let $f\colon\Delta\to\RR$ be monotone, let $i\ge0$ and $\sigma\subseteq[n]$, and let $s\le t$. We call the rank of the map $H^f_{i,\sigma}(s)\to H^f_{i,\sigma}(t)$ the \emph{persistent Betti number} of $f$ and denote it by $\beta^{s,t}_{i,\sigma}(f)$. We write $\mathcal B_{i,\sigma}(f)=\mathcal B(H^f_{i,\sigma})$ for the barcode of the module~\eqref{eq:module}.
+\end{definition}
+
+More concretely, $\beta^{s,t}_{i,\sigma}(f)$ counts the classes in $\Hred_{|\sigma|-i-1}((\Delta^f_s)_\sigma;\kk)$ that remain nonzero at time $t$. When $s=t$, Theorem~\ref{thm:hochster} gives $\beta^{t,t}_{i,\sigma}(f)=\beta_{i,\sigma}(\kk[\Delta^f_t])$, the usual multigraded Betti number.
+
+\begin{remark}
+One can also define these invariants through $\Tor$. Since $\Delta^f_s\subseteq\Delta^f_t$ gives $I_{\Delta^f_t}\subseteq I_{\Delta^f_s}$, the natural maps go from $\kk[\Delta^f_t]$ to $\kk[\Delta^f_s]$, that is, backwards in time. For this reason we work with the homology description~\eqref{eq:module}, in which the maps go forwards.
+\end{remark}
+
+\begin{example}\label{ex:filtered}
+Let $\Delta$ be the $4$-cycle of Example~\ref{ex:square}. Let $f$ take the value $0$ on the empty face and on the vertices, the value $1$ on the edges $\{1,2\}$, $\{2,3\}$ and $\{3,4\}$, and the value $2$ on the edge $\{1,4\}$. Then $\Delta^f_t$ is four isolated vertices for $0\le t<1$, a path for $1\le t<2$, and the whole cycle for $t\ge2$. In particular $I_{\Delta^f_0}=(x_ix_j:1\le i<j\le4)$, and $I_{\Delta^f_t}=(x_1x_3,x_2x_4)$ for $t\ge2$.
+
+We read off some of the barcodes from~\eqref{eq:module}. For $\sigma=\{1,3\}$ and $i=1$, the complex $(\Delta^f_t)_\sigma$ is two isolated vertices for every $t\ge0$, so $\mathcal B_{1,\{1,3\}}(f)=\{[0,\infty)\}$. For $\sigma=\{1,2\}$ and $i=1$, the two vertices are joined at time $1$, so $\mathcal B_{1,\{1,2\}}(f)=\{[0,1)\}$; similarly $\mathcal B_{1,\{1,4\}}(f)=\{[0,2)\}$. For $\sigma=[4]$ and $i=2$, the cycle closes at time $2$, so $\mathcal B_{2,[4]}(f)=\{[2,\infty)\}$. Thus $\beta^{0,1}_{1,\{1,2\}}(f)=0$ while $\beta^{0,1}_{1,\{1,4\}}(f)=1$: the syzygy of $x_1x_4$ present at time $0$ survives until time $2$.
+\end{example}
+
+\section{Stability}\label{sec:stab}
+
+Our goal in this section is to prove Theorem~\ref{thm:A}. We use the algebraic stability theorem of persistent homology, which compares barcodes through maps between persistence modules.
+
+\begin{definition}\label{def:interleaving}
+Let $M$ and $N$ be persistence modules and let $\varepsilon\ge0$. An \emph{$\varepsilon$-interleaving} between $M$ and $N$ consists of linear maps $\phi_t\colon M_t\to N_{t+\varepsilon}$ and $\psi_t\colon N_t\to M_{t+\varepsilon}$ for $t\in\RR$ that commute with the maps of $M$ and $N$ and satisfy $\psi_{t+\varepsilon}\circ\phi_t=\varphi_M^{t,t+2\varepsilon}$ and $\phi_{t+\varepsilon}\circ\psi_t=\varphi_N^{t,t+2\varepsilon}$ for all $t$.
+\end{definition}
+
+We write $d_B$ for the bottleneck distance between barcodes; see~\cite{BL15} for its definition. The stability of persistence diagrams was first proved by Cohen-Steiner, Edelsbrunner and Harer~\cite{CSEH07} for sublevel filtrations of functions. The algebraic form below is due to Chazal, Cohen-Steiner, Glisse, Guibas and Oudot~\cite{CCGGO09}, and Bauer and Lesnick~\cite{BL15} gave a proof by induced matchings that covers pointwise finite-dimensional modules.
+
+\begin{theorem}[Algebraic stability~\cite{CCGGO09,BL15}]\label{thm:stab}
+Let $M$ and $N$ be pointwise finite-dimensional persistence modules. If $M$ and $N$ are $\varepsilon$-interleaved, then $d_B(\mathcal B(M),\mathcal B(N))\le\varepsilon$.
+\end{theorem}
+
+We now prove Theorem~\ref{thm:A} by producing an interleaving between the modules~\eqref{eq:module} of $f$ and $g$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Let $\varepsilon=\|f-g\|_\infty$ and fix $i\ge0$ and $\sigma\subseteq[n]$. If $f(\tau)\le t$ then $g(\tau)\le f(\tau)+\varepsilon\le t+\varepsilon$, hence $\Delta^f_t\subseteq\Delta^g_{t+\varepsilon}$, and so $(\Delta^f_t)_\sigma\subseteq(\Delta^g_{t+\varepsilon})_\sigma$. By symmetry $(\Delta^g_t)_\sigma\subseteq(\Delta^f_{t+\varepsilon})_\sigma$. Let $\phi_t$ and $\psi_t$ be the maps on $\Hred_{|\sigma|-i-1}(-;\kk)$ induced by these inclusions. All maps involved are induced by inclusions of subcomplexes of $\Delta_\sigma$, so they commute with the maps of $H^f_{i,\sigma}$ and $H^g_{i,\sigma}$, and $\psi_{t+\varepsilon}\circ\phi_t$ is induced by $(\Delta^f_t)_\sigma\subseteq(\Delta^f_{t+2\varepsilon})_\sigma$. Hence $\phi$ and $\psi$ form an $\varepsilon$-interleaving between $H^f_{i,\sigma}$ and $H^g_{i,\sigma}$ (Definition~\ref{def:interleaving}). Both modules are pointwise finite-dimensional, so Theorem~\ref{thm:stab} gives $d_B(\mathcal B_{i,\sigma}(f),\mathcal B_{i,\sigma}(g))\le\varepsilon$.
+\end{proof}
+
+In particular, at $s=t$ we recover the fact that the multigraded Betti numbers of $\kk[\Delta^f_t]$ change only near the values of $f$: if no value of $f$ lies in $[t-\varepsilon,t+\varepsilon]$, then every bar of $\mathcal B_{i,\sigma}(f)$ that contains $t$ also contains $[t-\varepsilon,t+\varepsilon]$.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

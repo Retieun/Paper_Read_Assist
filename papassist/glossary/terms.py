@@ -34,8 +34,13 @@ EMPH_STOP = {"not", "against", "only", "all", "any", "every", "some", "no", "nev
              "which", "who", "whose", "what", "why", "how", "yes", "no", "true", "false", "proof", "remark", "example", "note",
              "warning", "caution", "sketch", "conversely", "moreover", "however", "hence", "thus", "therefore", "namely"}
 
-INLINE_AFTER = re.compile(r"^\s*(?:\(\w{1,8}\)\s*)?(?:is|are|means|if|when|whenever|to be|as|:|,?\s*i\.e\.|of|iff|if and only if|provided|consists|denotes|refers)\b", re.I)
-INLINE_BEFORE = re.compile(r"(?:called|call|termed|named|say that .{1,80}? is|is said to be|are said to be|referred to as|known as|define[sd]? (?:the|a|an)?|we define|definition of|the notion of|the concept of|introduce (?:the|a|an)?|(?:a|an|the) so-called|will be called|shall be called)\s*$", re.I)
+INLINE_AFTER = re.compile(
+    r"^\s*(?:\(\w{1,8}\)\s*)?(?:is|are|means|if|when|whenever|to be|as|:|,?\s*i\.e\.|of|iff|if and only if|provided|consists|denotes|refers)\b"
+    # "a \emph{simplicial complex} on the vertex set [n] is a collection ..."
+    r"|^\s*(?:on|over|in)\b[^.;]{0,50}?\b(?:is|are)\b",
+    re.I,
+)
+INLINE_BEFORE = re.compile(r"(?:called|call|termed|named|say that .{1,80}? is|is said to be|are said to be|referred to as|known as|define[sd]? (?:the|a|an)?|we define|definition of|the notion of|the concept of|introduce (?:the|a|an)?|(?:a|an|the) so-called|will be called|shall be called|write\s.{1,80}?\sfor(?:\s+(?:the|a|an))?)\s*$", re.I)
 
 
 def _abbrev_alias(text_after: str) -> Optional[str]:
